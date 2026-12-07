@@ -1,0 +1,27 @@
+Breakpoint 1 at 0x8049ddb
+Breakpoint 2 at 0x804a29e
+Breakpoint 3 at 0x80492a5
+Breakpoint 4 at 0x8049420
+Breakpoint 5 at 0x8048f9a
+PHASE_PASSED 1
+PHASE_PASSED 2
+PHASE_PASSED 3
+PHASE_PASSED 4
+PHASE_PASSED 5
+PHASE_PASSED 6
+SECRET_PHASE_REACHED
+PHASE_PASSED 7
+Welcome to my fiendish little bomb. You have 6 phases with
+which to blow yourself up. Have a nice day!
+Phase 1 defused. How about the next one?
+That's number 2.  Keep going!
+Halfway there!
+So you got that one.  Try this one.
+Good work!  On to the next...
+Curses, you've found the secret phase!
+But finding it and solving it are quite different...
+Wow! You've defused the secret stage!
+Congratulations! You've defused the bomb!
+Your instructor has been notified and will verify your solution.
+[Inferior 1 (process 559) exited normally]
+OFFLINE_VALIDATION_PASS phases=7 secret=1
