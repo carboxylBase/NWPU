@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-07T19:16:54+08:00",
+  "checked_at": "2026-12-07T19:28:30+08:00",
   "student_id": "2023301053",
   "original_bomb_sha256": "e3f4ad0d2212e45db0ff3686621470c58ef9ab4a9552f7b4d7c01389820b66b2",
   "offline_validation": {
@@ -13,10 +13,16 @@
     ]
   },
   "online_submission": {
-    "confirmed": false,
-    "exit_code": 8,
+    "confirmed": true,
+    "exit_code": 0,
     "endpoint": "10.12.13.30:15218",
-    "message": "Initialization error:Error: Unable to connect to server 10.12.13.30"
+    "scoreboard_result": {
+      "submitted_at": "2026-12-07T19:27+08:00",
+      "phases_defused": 7,
+      "explosions": 0,
+      "score": 90,
+      "status": "valid"
+    }
   },
   "scoreboard": "http://10.12.13.30:15217/"
 }

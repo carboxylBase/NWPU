@@ -6,7 +6,7 @@
 
 六个必做阶段和隐藏关均已通过本地 GDB 验证，没有进入 `explode_bomb`；原始 `bomb` 的 SHA-256 保持不变。
 
-正常提交在初始化阶段失败，程序返回 `Initialization error:Error: Unable to connect to server 10.12.13.30`，退出码为 8。**尚未确认线上提交或线上成绩。**
+2026 年 12 月 7 日 19:27 重新提交成功。三班成绩榜确认六个必做关和隐藏关全部通过，0 次爆炸，榜单 90 分，状态 `valid`。
 
 离线验证使用 `verify.gdb` 暂停 `init_driver` 和 `driver_post` 的联网操作，各关输入校验保持原样。验证日志中的 “Your instructor has been notified” 是原程序固定输出，这次离线运行没有回传成绩。
 
@@ -16,7 +16,7 @@
 | `solution.txt` | 六关与隐藏关的输入，每行对应一关 |
 | `verify.gdb` | 断开成绩回传的本地验证脚本，发现爆炸分支立即停止 |
 | `offline-validation.log` | 本地七关验证输出 |
-| `online-submit.log` | 正常提交连接失败的输出 |
+| `online-submit.log` | 初次连接失败、重试成功和成绩榜确认记录 |
 | `status.json` | 验证范围、原始二进制校验值和线上状态 |
 
 ## 使用方法

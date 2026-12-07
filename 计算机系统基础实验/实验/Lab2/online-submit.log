@@ -1,3 +1,22 @@
+首次尝试
 Initialization error:Error: Unable to connect to server 10.12.13.30
 
 BOMB_EXIT 8
+
+2026-12-07 19:27（北京时间）重新提交
+ERROR: ld.so: object '/usr/lib/x86_64-linux-gnu/coreutils/libstdbuf.so' from LD_PRELOAD cannot be preloaded (wrong ELF class: ELFCLASS64): ignored.
+Welcome to my fiendish little bomb. You have 6 phases with
+which to blow yourself up. Have a nice day!
+Phase 1 defused. How about the next one?
+That's number 2.  Keep going!
+Halfway there!
+So you got that one.  Try this one.
+Good work!  On to the next...
+Curses, you've found the secret phase!
+But finding it and solving it are quite different...
+Wow! You've defused the secret stage!
+Congratulations! You've defused the bomb!
+Your instructor has been notified and will verify your solution.
+BOMB_EXIT 0
+
+成绩榜确认：7 关通过，0 次爆炸，90 分，状态 valid。
