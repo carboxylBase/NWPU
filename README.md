@@ -6,6 +6,7 @@
 | --- | --- |
 | 移动计算 | [课程目录与进度](移动计算/README.md) |
 | 计算机网络 | [实验代码与说明](计算机网络/README.md) |
+| 计算机系统基础实验 | [资料、实验包与实验结果](计算机系统基础实验/README.md) |
 
 本地工作目录：`C:\Users\HuangZhiyuan\Documents\ChatGPT\移动计算`。
 

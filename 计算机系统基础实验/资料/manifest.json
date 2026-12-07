@@ -1,0 +1,92 @@
+{
+  "updated": "2026-12-07",
+  "class_id": "U10M21016.03",
+  "files": [
+    {
+      "path": "资料/通用/2026-基于virtualbox的Ubuntu安装教程（基于ova）.pptx",
+      "bytes": 15080732,
+      "sha256": "9e7eadc376d22346dbd747f563e68e5678c6ae893087271970113ecd7031a75f"
+    },
+    {
+      "path": "资料/Lab3/Lab3-实验包更新说明.png",
+      "bytes": 74515,
+      "sha256": "cd6ecc9d74f9d9dee75299a0fac3a7d6ef299fff97c7812e45efade95c6d04d1"
+    },
+    {
+      "path": "资料/Lab1/U10M21016.03-lab1-handout.tar",
+      "bytes": 1095680,
+      "sha256": "6bf2b1b5794cc019c1dc75359572127245f106530b903ff8b0dba00ab99ee4c7"
+    },
+    {
+      "path": "资料/Lab2/U10M21016.03-lab2-handout.tar",
+      "bytes": 3194880,
+      "sha256": "e293566f665a95b2ba3254cc537c5d4921775f6c8d02c09b8727760c771e4475"
+    },
+    {
+      "path": "资料/Lab3/U10M21016.03-lab3-handout.tar",
+      "bytes": 1105920,
+      "sha256": "05c4bcf4700036e02e4635de5547939101aaf0bb414184b4781127540777d691"
+    },
+    {
+      "path": "资料/Lab2/at&t汇编基础-2026.pptx",
+      "bytes": 3807945,
+      "sha256": "b570997cc60261c3de9a62fb25a678b8856672ddae7fa6bb8fbbca1d6bf31685"
+    },
+    {
+      "path": "资料/Lab2/gdb-汇编-2026.pptx",
+      "bytes": 3142822,
+      "sha256": "1065f753159a0ff9ccec10b8bcdd2e5b94f506ed1ec8eeb364746c1cfaeb9667"
+    },
+    {
+      "path": "资料/通用/实验环境linux-2026.pptx",
+      "bytes": 6588293,
+      "sha256": "ffc4972cbad6fcb16d2006f408f9b47a51f3a2c7ed873023ad28edd4cc899e7e"
+    },
+    {
+      "path": "资料/Lab1/计算机系统基础实验(lab1)  2026f - 1.pptx",
+      "bytes": 7354954,
+      "sha256": "558c121562f747874e075a7a83cc19b20de3dd6fe3a4e8e6340304500c65127e"
+    },
+    {
+      "path": "资料/Lab2/计算机系统基础实验(lab2)  2026 - 1.pptx",
+      "bytes": 3958994,
+      "sha256": "f57232fc236d840b2694276c8ec2e82421c9a79c2e2ec6006210a6116e19b195"
+    },
+    {
+      "path": "资料/Lab2/计算机系统基础实验(lab2)  2026 - 2.pptx",
+      "bytes": 5149396,
+      "sha256": "97c3e22b6796be3f0bdd476379ac2a4fc464e91da7ba3d85844cbd6e2ceb6d8b"
+    },
+    {
+      "path": "资料/Lab3/计算机系统基础实验(lab3)  2026 - 1.pptx",
+      "bytes": 5693323,
+      "sha256": "d6dbc50304e2bc152b6ef0fd6ed293433d98e69df9d56a6a9874b4a84cd81e9c"
+    },
+    {
+      "path": "资料/通用/计算机系统基础实验教学大纲（2026.7）-完整.pdf",
+      "bytes": 982151,
+      "sha256": "5ac47ad50f7a2ce5d5ef59d5baada87c583decf6000602e7ac36d4e297298dfc"
+    },
+    {
+      "path": "资料/通用/计算机系统基础实验评分标准2026.docx",
+      "bytes": 20029,
+      "sha256": "6f3116b27d1ce9115de74aec27847c1c59fc49c109c7d6a4839c8c5965be5056"
+    },
+    {
+      "path": "资料/通用/调课证明模板.docx",
+      "bytes": 13964,
+      "sha256": "f2989499f006fbc6808cb224c524f73817c1fca84ad4e77851851ad86bcb9cba"
+    },
+    {
+      "path": "资料/通用/预习任务自查流程.docx",
+      "bytes": 2448531,
+      "sha256": "fff956c8e2b6968d028ed6d700d99fb4d5a1766f7e50e4d2a4f4be502077ed9f"
+    }
+  ],
+  "lab3_package": {
+    "version": "老师于2026-12-07新发版本",
+    "sha256": "05c4bcf4700036e02e4635de5547939101aaf0bb414184b4781127540777d691",
+    "member_modified_time": "2026-12-07T10:51:08+08:00",
+    "teacher_notice": "新旧实验包相比，bang 关的全局变量地址不同，其余答案相同。"
+  }
+}
