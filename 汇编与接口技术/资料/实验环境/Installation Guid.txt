@@ -1,0 +1,19 @@
+说明：
+Proteus8.17软件来自CSDN资源，来源：（CSDN搜索Proteus Professional 8.17.zip文件 里面有Proteus的安装包）：
+传送门：
+https://download.csdn.net/download/2302_79952963/90689561?ops_request_misc=%257B%2522request%255Fid%2522%253A%25221368f0f8307ee7235320ef4062f2c2fe%2522%252C%2522scm%2522%253A%252220140713.130102334.pc%255Fdownload.%2522%257D&request_id=1368f0f8307ee7235320ef4062f2c2fe&biz_id=1&utm_medium=distribute.pc_search_result.none-task-download-2~download~first_rank_ecpm_v1~rank_v31_ecpm-2-90689561-null-null.269^v4^pc_search_download_result_base8&utm_term=proteus%208.17%E5%AE%89%E8%A3%85%E5%8C%85&spm=1018.2226.3001.4451.3
+
+Proteus8..17用于x86汇编与接口课程安装配置指南：
+1. 解压proteus8.17.rar
+2. 运行setup.exe, 启动Proteus8.17软件的安装程序。根据程序引导，逐步完成选项配置和软件安装。其中除了安装路径可以修改以外，其余一律使用默认选项。安装路径推荐选在C盘，路径名中尽量保持全英文字符，不要不要包含空格、中文字符等；
+3. 解压masm32v11r .zip
+4. 运行install.exe, 安装masm32编译器。这是一个源码级别安装，安装过程中会进行工具编译和配置，不要打断，耐心等待编译过程结束。安装过程中请不要更改软件默认安装路径，即C盘根目录下的masm32目录(C:\masm32)。实验课的作业中的程序需要使用微软的masm编译，在工程文件中已经配置C:\masm32\bin路径下的masm32编译器。所以修改masm32默认安装路径，会导致源码编译报错，需要重新配置。
+5. 至此，proteus8.17已经完成安装与配置，可以用于汇编与接口课程实验。
+
+======================
+Proteus 8.17 Installation and Configuration Guide for x86 Assembly and Interface Courses：
+1. Extract the proteus8.17.rar file;
+2. Run setup.exe to launch the installation program for Proteus 8.17. Follow the program prompts to complete the option configuration and software installation step by step. Except for the installation path, which can be modified, all other options should use the default settings. It is recommended to install the software in the C drive, and the path name should preferably consist entirely of English characters without spaces or Chinese characters;
+3. Extract the masm32v11r.zip file;
+4. Run install.exe to install the MASM32 compiler. This is a source-level installation, during which tools will be compiled and configured. Do not interrupt the process and wait patiently for the compilation to complete. During installation, do not change the default installation path of the software, which is the masm32 directory under the root of the C drive (C:\masm32). The programs in the lab assignments require the Microsoft MASM compiler, and the project files have already been configured to use the MASM32 compiler located in the C:\masm32\bin directory. Therefore, modifying the default installation path of MASM32 will cause source compilation errors and require reconfiguration.
+5. At this point, Proteus 8.17 has been successfully installed and configured, making it ready for use in assembly and interface course experiments.
