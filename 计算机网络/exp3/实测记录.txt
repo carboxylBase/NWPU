@@ -1,0 +1,18 @@
+实验三  2026-12-09 14:20（北京时间）
+记录依据为 Mac 的 lan.pcap、web.pcap，以及 dig、curl 和广播程序输出。设备 MAC 地址尾部已隐去。
+
+ARP（en0）
+帧 1  192.168.31.9 发出 who-has 192.168.31.1，目的 MAC ff:ff:ff:ff:ff:ff，源 MAC 12:ed:09:xx:xx:xx，EtherType 0x0806。
+帧 2  192.168.31.1 回复 is-at 44:df:65:xx:xx:xx，目的 MAC 为 Mac，距请求约 5.26 ms。
+
+DNS 与 HTTPS（utun0）
+帧 1–2  A 查询 www.baidu.com，事务 ID 56535，端口 53153→53，NOERROR，A=198.18.0.43。该地址经过本机隧道，报告按本地观察点描述。
+帧 3–5  198.18.0.1:53243 → 198.18.0.43:443 发 SYN（含 ECE/CWR），服务器方向回 SYN+ACK，客户端回 ACK。
+帧 6、8  TLS 记录首字节 16，分别解析到 ClientHello（握手类型 01）和 ServerHello（02）。
+帧 14、16  TLS Application Data，记录类型 17（十六进制）。HTTP/1.1 200 与 2443 字节由 curl 记录。
+帧 17、19、20、21  服务端 FIN+ACK → 客户端 ACK → 客户端 FIN+ACK → 服务端 ACK。
+
+UDP 广播（en0）
+帧 5  12:ed:09:xx:xx:xx → ff:ff:ff:ff:ff:ff，EtherType 0x0800。
+      192.168.31.9:53377 → 192.168.31.255:37023，IPv4 协议号 17，IPv4 总长度 58 字节，UDP 数据 30 字节。
+      本机接收进程显示 NWPU-EXP3: Hello UDP broadcast。异机接收端未抓包。

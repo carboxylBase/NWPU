@@ -4,6 +4,8 @@
 | --- | --- | --- |
 | 实验一 | Socket 家居环境监控，UDP 温度上报、TCP 查询与模拟控制、主动告警 | [exp1](exp1/README.md) |
 | 实验二 | 以太网文件传输，帧封装与解析、软件 CRC-32 校验 | [exp2](exp2/README.md) |
+| 实验三 | DNS、TCP、HTTPS、ARP 抓包分析与 IPv4 UDP 广播 | [exp3](exp3/README.md) |
+| 实验四 | ICMP Echo 报文分析与多进程被动 FTP 客户端 | [exp4](exp4/README.md) |
 
 [课件](课件/) · [报告模板](报告模板/)
 
