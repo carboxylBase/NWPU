@@ -1,0 +1,51 @@
+% XeLaTeX
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,booktabs}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.20}
+\ctexset{section={beforeskip=13pt,afterskip=5pt,format=\large\bfseries}}
+\pagestyle{empty}
+\begin{document}
+\begin{center}
+  {\Large\bfseries E7\quad 六位整数动态显示}\par
+  汇编与接口技术\qquad 序号 7\quad 2023301053\quad 黄知远
+\end{center}
+\section*{1\quad 段选与位选}
+保留模板中的非压缩 BCD 数据 \texttt{DATA1 DB 1,2,3,4,5,6}，每字节一位，
+从左到右显示 123456。按实验讲义图 4.2、图 4.3，向控制口 \texttt{46H}
+写入 \texttt{80H}，配置 8255 方式 0，B 口和 C 口均为输出。
+
+\textbf{B 口（42H）}控制段选，高电平点亮。PB0 至 PB5 控制六条外段，
+PB6、PB7 分别控制中横的两半，因此数字 2 的段码为 \texttt{DBH}。
+
+\textbf{C 口（44H）}控制位选，低电平有效。PC0 选最左位，PC5 选最右位。
+从 \texttt{FEH} 开始，每次将位选码循环左移一位，使低电平随之右移到相邻数码管。
+
+\section*{2\quad 动态扫描}
+每次切换先向 B 口写 \texttt{00H} 消隐，避免旧字形在下一位短暂出现。
+随后写 C 口选中一位，用 \texttt{LODSB} 取出当前数字，再用 \texttt{XLAT} 查表，
+将段码写入 B 口。经短延时后切换下一位。显示第六位后，重新装入数据首地址和首位位选码。
+
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+位置 & 数据 & 选通信号 & C 口位选码 & B 口段码 \\
+\midrule
+1（左端） & 1 & PC0 & FE & 06 \\
+2 & 2 & PC1 & FD & DB \\
+3 & 3 & PC2 & FB & CF \\
+4 & 4 & PC3 & F7 & E6 \\
+5 & 5 & PC4 & EF & ED \\
+6（右端） & 6 & PC5 & DF & FD \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{3\quad 端口验证}
+用 JWasm 汇编，在 Unicorn 的 16 位模式下执行 \texttt{Debug.exe}。
+连续记录 10 帧，共 60 次选位。每次都先消隐，再输出上表所列的位选码和段码。
+每帧依序得到 123456，没有漏位或重复选位。该测试核对端口写入顺序，
+数码管的亮度和闪烁情况还取决于时钟与显示器件。
+\end{document}

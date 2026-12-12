@@ -1,0 +1,50 @@
+% XeLaTeX
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,booktabs}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.20}
+\ctexset{section={beforeskip=13pt,afterskip=5pt,format=\large\bfseries}}
+\pagestyle{empty}
+\begin{document}
+\begin{center}
+  {\Large\bfseries E8\quad 8253 工作模式与级联分频}\par
+  汇编与接口技术\qquad 序号 7\quad 2023301053\quad 黄知远
+\end{center}
+\section*{1\quad 时钟与接线}
+以附件 8253Modes 工程为准，数字时钟为 100\,Hz，同时送至 CLK0、CLK2。
+OUT0 驱动 D1 并接入 CLK1，OUT1、OUT2 分别经反相器驱动 D2、D3。
+因此 D1 在高电平时亮，D2 和 D3 在对应输出为低电平时亮。
+
+讲义第 5 章提到的 500\,kHz 与工程设置不同。若直接用 500\,kHz 单级分频得到
+1\,Hz，需要初值 500\,000，超过 16 位二进制计数器所能表示的最大计数值 65\,536。
+
+\section*{2\quad 初始化与触发}
+每次先将控制字写入 \texttt{4EH}，再向计数器端口写入初值。
+默认程序按附件的前两项要求，将计数器 0、1 都设为方式 2。
+\begin{center}
+\begin{tabular}{@{}lcccrl@{}}
+\toprule
+通道 & 端口 & 控制字 & 方式 & 初值（十进制） & 灯光效果\\
+\midrule
+0 & 48H & 14H & 2 & 100 & D1 每秒熄灭 10\,ms\\
+1 & 4AH & 54H & 2 & 4   & D2 每 4\,s 亮 1\,s\\
+2 & 4CH & B2H & 1 & 300 & D3 触发后亮 3\,s\\
+\bottomrule
+\end{tabular}
+\end{center}
+每个 OUT0 周期有一个时钟宽的低脉冲，故 D1 亮 990\,ms、灭 10\,ms，D2 每四个低脉冲亮一次。
+GATE2 由电阻上拉，按键闭合时接地，松开时的上升沿触发单稳态。
+按模板中“亮 3 秒”的要求，计数器 2 取 $100\times3=300$，依次写入
+\texttt{2CH}、\texttt{01H}。若按模板注释写 400，亮灯时间会变成 4 秒。
+
+\section*{3\quad 两档频率与端口验证}
+讲义还要求亮、灭各 1\,s，即 0.5\,Hz。将程序文件选为同目录的
+\texttt{Half.exe}（汇编时定义 \texttt{HALF}），即可把计数器 0 改为方式 3，
+控制字为 \texttt{16H}，初值为 200。此时 D2 每 8\,s 亮 2\,s，D3 不变。
+
+用 JWasm 汇编两档程序，分别在 Unicorn 下检查七次端口写入，并按控制字推演 10\,s 波形。
+默认档 D1 出现 10 次低脉冲，另一档完成 5 个方波周期。令 GATE2 在
+1.50\,s 拉低、2.00\,s 恢复高电平，模型中 D3 从 2.00\,s 亮至 5.00\,s。
+\end{document}

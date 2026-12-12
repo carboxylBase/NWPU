@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proteus 录屏指南 · 汇编与接口技术</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f5;color:#172d39;font:16px/1.7 "Microsoft YaHei",sans-serif}main{max-width:1040px;margin:auto;padding:40px 36px 68px}
+header{display:flex;align-items:end;justify-content:space-between;border-bottom:3px solid #163649;padding-bottom:18px;gap:20px}
+h1,h2,p,ol{margin:0}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1px}h2{font-size:21px;margin:24px 0 8px}small,.muted{color:#52646d;font-size:14px}
+strong,a{color:#00675d}a{text-underline-offset:3px}code,kbd,.file{font:600 16px/1.6 Consolas,monospace}code{overflow-wrap:anywhere;background:#e2efec;color:#07584d;padding:2px 5px}
+kbd{padding:1px 6px;border:1px solid #bbc8ce;border-radius:4px;background:#fff;box-shadow:0 1px 0 #bbc8ce}ol{padding-left:25px}li{padding:4px 0}li::marker{font-weight:700;color:#00675d}
+section{padding-bottom:12px}aside{padding:13px 20px;background:#e5f0ec;margin:12px 0;border-left:4px solid #00675d}#count{font-size:22px;font-weight:700;white-space:nowrap;color:#00675d}article{border-top:1px solid #d2dcd9;padding:16px 0;display:grid;grid-template-columns:25px 189px auto;gap:11px;align-items:start;break-inside:avoid}
+input{accent-color:#00675d;width:20px;height:20px;cursor:pointer;margin:5px 0}article:has(:checked){background:#e5f0ec}label{cursor:pointer;display:block;font-weight:700}article small{display:block;margin:2px 0 4px}button{background:none;border:0;font:inherit;font-size:14px;cursor:pointer;color:#00675d;padding:0;text-decoration:underline;text-underline-offset:3px}
+footer{border-top:2px solid #163649;padding-top:16px}#problem{font-size:15px;margin:14px 0}
+@media(max-width:680px){main{padding:20px}article{grid-template-columns:24px 1fr}article p{grid-column:2}}
+@media print{body{background:white;font-size:11pt}main{padding:0}article{padding:7px 0}h2{margin-top:14px}button,#count{display:none}}
+</style>
+<main>
+<header><div><small>汇编与接口技术　/　2026 秋</small><h1>Proteus 录屏指南</h1></div><div id="count">0 / 7</div></header>
+<section>
+<h2>先用 E7 检查环境</h2>
+<p>在已授权、支持 8086 仿真的 Proteus 中，用 <b>File → Open Project</b> 打开 <code>E:\NWPU-Assembly\Projects\E7\8255Tubes.pdsprj</code>。进入 <b>Schematic Capture</b>，点击左下角的 ▶。六位数码管应显示 <strong>123456</strong>。看到结果后点 ■ 停止，再正式录制。</p>
+<p id="problem">若找不到程序，停机后双击 8086，检查 <b>Program File</b> 是否指向当前工程的 <code>8086_1\Debug\Debug.exe</code>。若提示授权、模型、文件格式或编译器错误，保留完整报错和仿真日志，先不用录其他项目。</p>
+<h2>每个工程单独录一段</h2>
+<ol>
+<li>打开工程，放大到可以看清关键元件。保留工程名、仿真状态和任务栏右下角的<strong>实际日期</strong>。关掉无关通知。</li>
+<li>按 <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd>，框选录制区域，点击“开始”。录制开始后展示日期约 2 秒，再点 Proteus 左下角的 ▶。<a href="https://support.microsoft.com/zh-cn/windows/apps/use-snipping-tool-to-capture-screenshots">微软录屏说明</a></li>
+<li>按下表演示。观察电路时以仿真时间为准，若运行较慢，录到完整现象再停。先点 Proteus 的 ■，再点录屏工具的停止键。</li>
+<li>预览后另存为表中指定的 MP4 文件，点下面的复选框记录进度。若自动保存到“视频 → 屏幕录制”，也可以将文件移到目标目录并改名。</li>
+</ol>
+<aside>保存到 <code>E:\NWPU-Assembly\Recordings</code>　<button data-path="E:\NWPU-Assembly\Recordings">复制目录</button><br>建议录制顺序如下。时长仅供参考，点“复制工程路径”后可粘贴到打开文件对话框。</aside>
+</section>
+<div id="rows"></div>
+<footer>只录 E5–E10 和大作业 2。E3、E4 不需录像，大作业 1 已附运行截图。E8 和大作业 2 建议从仿真启动前开始录制。<br><small>依据《汇编语言程序设计与接口技术》实验讲义第 1 章、第 3–6 章，课程群作业说明及大作业 2 题设。列表展示预期现象，需在实际工程中核实。</small></footer>
+</main>
+<script>
+const tasks=[
+['E7','8255Tubes','8–12 秒','六位整数显示','从全图放大到显示单元，拍到从左到右稳定显示 123456。'],
+['E5','8255Lantern','15–25 秒','往返流水灯','从右端 D9 到左端 D1，再返回 D9。两端各拍到一次折返，始终只有一盏灯亮。'],
+['E6','8255Nixie','15–25 秒','拨码与数码管','点击红色触点，开路为 1，闭合为 0。按 PA3 到 PA0 排列，试 0000、0110、1000、1010、1111，对应 0、6、8、A、F。把拨码和数码管一起录入。'],
+['E8','8253Modes','20–30 秒','计数器与波形','保持 GATE0、GATE1 为高。用示波器拍 D1 每秒的 10 ms 低脉冲和 D2 每四个周期的变化。按下再松开 GATE2，观察 D3 亮约 3 秒。停机后可把 Program File 临时改到同目录的 Half.exe，再录 D1 亮灭各 1 秒，录完恢复 Debug.exe。'],
+['E9','8253Lantern','12–18 秒','定时流水灯','保持 GATE1 高电平，让 D1 和整排灯同时入镜。每个上升沿移动一步，D11 到 D4 再回 D11，至少拍到一次回绕。'],
+['E10','8259Lantern','15–25 秒','中断流水灯','先拍静止状态。点击 IR0 开关的触点，按下再松开，重复至少 9 次。每次中断向上移一格，到顶后回到底部。'],
+['H2','TraficLights','40–45 秒','大作业 2 交通灯','从启动前开始，南北、东西两组灯同时入镜。第 0 秒全亮，3 秒南北绿，15 秒南北黄，20 秒东西绿，30 秒东西黄，35 秒回到南北绿。文件名是 TraficLights，只有一个 f。']
+];
+const list=document.querySelector('#rows');
+function update(){
+ const done=[...list.querySelectorAll('input:checked')].map(x=>x.id);
+ document.querySelector('#count').textContent=done.length+' / 7';
+ try{localStorage.setItem('nwpu-proteus-2026',JSON.stringify(done))}catch{}
+}
+let done=[];
+try{done=JSON.parse(localStorage.getItem('nwpu-proteus-2026')||'[]')}catch{}
+for(const [id,project,duration,title,desc] of tasks){
+ const path='E:\\NWPU-Assembly\\Projects\\'+id+'\\'+project+'.pdsprj';
+ const row=document.createElement('article');
+ row.innerHTML='<input type="checkbox" id="'+id+'"><div><label for="'+id+'"><span class="file">'+id+'.mp4</span></label><small>'+duration+'</small><button>复制工程路径</button></div><p><b>'+title+'</b>　'+desc+'<small>Projects\\'+id+'\\'+project+'.pdsprj</small></p>';
+ row.querySelector('button').dataset.path=path;
+ row.querySelector('input').checked=done.includes(id);
+ list.appendChild(row)
+}
+list.addEventListener('change',update);update();
+document.querySelectorAll('button').forEach(b=>b.addEventListener('click',async()=>{
+ const before=b.textContent;
+ try{await navigator.clipboard.writeText(b.dataset.path);b.textContent='已复制';setTimeout(()=>b.textContent=before,1500)}
+ catch{window.prompt('请按 Ctrl+C 复制路径',b.dataset.path)}
+}));
+</script>
+</html>

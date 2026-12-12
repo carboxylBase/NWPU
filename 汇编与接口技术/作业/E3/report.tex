@@ -1,0 +1,163 @@
+% 使用 XeLaTeX 在源码目录编译
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[margin=20mm,footskip=10mm]{geometry}
+\usepackage{booktabs,amsmath,listings,xcolor,fancyhdr}
+\definecolor{navy}{HTML}{173A56}
+\definecolor{accent}{HTML}{136D6E}
+\definecolor{dim}{HTML}{486071}
+\setlength{\parindent}{0pt}
+\linespread{1.12}\setlength{\parskip}{3pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{dim}汇编与接口技术\qquad 2026 秋}
+\fancyfoot[R]{\small\color{dim}\thepage\enspace / \enspace 3}
+\ctexset{section={format=\large\bfseries\color{navy},beforeskip=8pt,afterskip=4pt}}
+\lstset{basicstyle=\linespread{1.0}\ttfamily\fontsize{10}{11}\selectfont,columns=fullflexible,keepspaces=true,
+  morecomment=[l]{;},commentstyle=\color{dim},showstringspaces=false,
+  aboveskip=4pt,belowskip=3pt,breaklines=true}
+\newcommand{\task}[2]{%
+{\small\color{accent}\bfseries #1\hfill 序号 7\quad 2023301053\quad 黄知远}\par
+{\color{accent}\rule{\linewidth}{.8pt}}\par
+{\LARGE\bfseries\color{navy}#2}\par}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\src}[1]{\par{\small\bfseries\color{accent}\code{#1}}\par}
+\renewcommand{\arraystretch}{1.17}
+\begin{document}
+\task{E3\quad 第 3 章}{算术、逻辑与条件转移}
+\section*{1\quad 加法结果与标志位}
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrcc@{}}
+\toprule
+题号 & 指令 & 写回结果 & CF & ZF & AF\\
+\midrule
+(b)&\code{ADC AX,0}&\code{AX=0001H}&0&0&0\\
+(d)&\code{ADD BL,BH}&\code{BL=02H}，\code{BX=FF02H}&1&0&1\\
+(d)&\code{ADD CX,BX}（按下文修正）&\code{CX=FF02H}&0&0&0\\
+\bottomrule
+\end{tabular*}
+
+(b) \code{STC} 置 CF，两条 \code{MOV} 保留该位，故 $0+0+1=1$。\\
+(d) \code{03H+FFH=102H}，低四位和整个字节都产生进位。\code{CLC} 只清 CF。
+原题末行 \code{ADD CX,BXH} 中的 \code{BXH} 既非寄存器，也没有定义，原样无法汇编。
+按与 CX 同宽的 BX 计算，末次相加为 \code{0000H+FF02H}。
+
+\section*{7\quad 逻辑运算与移位}
+每小题独立使用初值 \code{AX=F000H}、\code{BX=3456H}、\code{DX=E390H}。
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllccl@{}}
+\toprule
+题号 & 指令 & 目的寄存器 & ZF & CF & 说明\\
+\midrule
+(a)&\code{AND DX,AX}&\code{DX=E000H}&0&0&保留高四位\\
+(b)&\code{OR DH,BL}&\code{DH=F7H}&0&0&\code{DX=F790H}\\
+(c)&\code{XOR AL,76H}&\code{AL=76H}&0&0&\code{AX=F076H}\\
+(e)&\code{XOR AX,AX}&\code{AX=0000H}&1&0&自身异或为零\\
+(k)&\code{SHL AL,CL}，CL=4&\code{AL=00H}&1&0&末次移出原位 4\\
+(m)&\code{SHR DL,CL}，CL=3&\code{DL=12H}&0&0&末次移出原位 2\\
+\bottomrule
+\end{tabular*}
+
+\section*{CMP\quad 无符号比较}
+\code{CMP} 按左操作数减右操作数设置标志，相等置 ZF，无符号借位时置 CF。
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllcc@{}}
+\toprule
+题号 & 左操作数 & 右操作数 & ZF & CF\\
+\midrule
+(a)&\code{BX=2500}&1400&0&0\\
+(c)&\code{DL=34}&88&0&1\\
+(e)&\code{DX=0000H}&\code{FFFFH}&0&1\\
+(h)&\code{AL=AAH AND 55H=00H}&\code{0FH}&0&1\\
+\bottomrule
+\end{tabular*}
+
+\section*{9\quad 跳转是否发生}
+\textbf{(a)} \code{SUB AL,AL} 后 AL 为 0，左移 5 位后 CF 为 0，故第一条 \code{JNC} 跳转。
+按跳至段外的通常写法，后两条跳转不会执行。若逐条单独判断，紧随其后的 \code{JC} 条件不成立。
+\code{SHR DL,CL} 把原 DL 的位 4 移入 CF。末条 \code{JNC} 仅在该位为 0 时成立，题中未给 DL 初值。
+
+\textbf{(c)} 或运算得到 \code{DL=55H}，CF 和 ZF 均为 0。\code{MOV CL,AH} 保持标志，
+因此 \code{JC} 不跳，\code{JNZ} 跳转。
+
+\newpage
+\task{E3\quad 第 4、10 题}{逐字节减法与成绩统计}
+\section*{4\quad 从低字节开始传递借位}
+先用 \code{CLC} 清除初始借位。每轮 \code{SBB} 同时减去本字节的减数和上一轮的借位。
+\code{MOV}、\code{INC} 和 \code{LOOP} 都保留 CF。
+\par\noindent
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccccc@{}}
+\toprule
+偏移 & DATA1 & DATA2 & 借入 & DATA3 & 借出\\
+\midrule
+0 & E7H & 8DH & 0 & 5AH & 0\\
+1 & 3CH & 3BH & 0 & 01H & 0\\
+2 & 96H & A2H & 0 & F4H & 1\\
+3 & B9H & 4FH & 1 & 69H & 0\\
+\bottomrule
+\end{tabular*}
+\par
+内存低地址在前，结果为 \code{5A 01 F4 69}，即 \code{DATA3=69F4015AH}。\par
+\begin{minipage}[t]{.49\linewidth}
+\src{sub32.asm}
+\lstinputlisting{sub32.asm}
+\section*{10\quad 单次扫描成绩}
+让 DL 和 DH 从首个分数开始，分别更新最低分和最高分。将每个无符号字节零扩展后加到 AX，保存总分后再做无符号除法。
+\[
+69+87+96+45+75=372
+\]
+最低分 45，最高分 96。平均分为 $372/5=74.4$。题设 \code{AVERAGE} 为字节，保存整数商 74（4AH），除法余数为 2。
+\end{minipage}\hfill
+\begin{minipage}[t]{.47\linewidth}
+\lstset{basicstyle=\linespread{1}\ttfamily\fontsize{9.5}{10.4}\selectfont}\src{grades.asm}
+\lstinputlisting{grades.asm}
+\end{minipage}
+
+\newpage
+\task{E3\quad 第 17、21 题}{十进制调整与按位计数}
+\section*{17\quad 压缩 BCD 从 99 倒数到 0}
+一个字节的高、低四位分别表示十位和个位。每次先减 1，再用 \code{DAS} 进行十进制调整。
+例如从 \code{10H} 减 1 得 \code{0FH}，调整后为 \code{09H}。\code{MOV} 写回时保留 ZF，
+故可在写入 \code{00H} 后结束循环。
+\par\begin{minipage}[t]{.48\linewidth}\src{count99.asm}
+\lstinputlisting{count99.asm}
+\end{minipage}\hfill
+\begin{minipage}[t]{.46\linewidth}
+{\small\bfseries\color{accent}变量写回记录}\par
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rcc@{}}
+\toprule
+次数 & 减 1 后 & 调整后\\
+\midrule
+1 & 98H & 98H\\
+9 & 90H & 90H\\
+10 & 8FH & 89H\\
+89 & 10H & 10H\\
+90 & 0FH & 09H\\
+99 & 00H & 00H\\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+
+\section*{21\quad 统计 16 位字中 0 的个数}
+先把所有位取反，原数中的 0 变为 1。连续右移 16 次，每次把移入 CF 的位加到 BX。
+按固定的字长计数可以保留前导零。
+\[
+\mathtt{E35B}_{16}=(1110\ 0011\ 0101\ 1011)_2,\qquad 1+2+2+1=6.
+\]
+\par\begin{minipage}[t]{.48\linewidth}\src{zero16.asm}
+\lstinputlisting{zero16.asm}
+\end{minipage}\hfill
+\begin{minipage}[t]{.46\linewidth}
+{\small\bfseries\color{accent}运行核对}\par
+用 JWasm 汇编后，在 Unicorn 的 16 位 x86 模式中执行四个程序，读取结果变量。\par
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+变量 & 实测值\\
+\midrule
+\code{DATA3} & \code{69F4015AH}\\
+\code{LOWEST} & \code{2DH}\\
+\code{SUM} & \code{0174H}\\
+\code{AVERAGE} & \code{4AH}\\
+\code{CONT\_HIGH} & \code{0006H}\\
+\bottomrule
+\end{tabular*}\par
+倒计时写回 99 次，从 98H 到 00H，逐项与压缩 BCD 序列相符。
+\end{minipage}
+
+\end{document}

@@ -1,0 +1,53 @@
+% XeLaTeX
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,booktabs}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.20}
+\ctexset{section={beforeskip=13pt,afterskip=5pt,format=\large\bfseries}}
+\pagestyle{empty}
+\begin{document}
+\begin{center}
+  {\Large\bfseries E10\quad 8259 中断驱动流水灯}\par
+  汇编与接口技术\qquad 序号 7\quad 2023301053\quad 黄知远
+\end{center}
+\section*{1\quad 注册中断向量}
+按讲义图 6.1 至图 6.3，8259 的命令口、数据口分别为 \texttt{60H}、\texttt{62H}，
+74LS373 灯码输出口为 \texttt{68H}。IR0 使用中断类型号 \texttt{40H}。
+实模式下每个向量占 4 字节，故表项地址为 $4\times\mathtt{40H}=\mathtt{100H}$。
+
+先执行 \texttt{CLI} 关中断，令 ES 为零，向 \texttt{0000:0100H} 写入
+\texttt{MY\_ISR} 的偏移，向 \texttt{0000:0102H} 写入 CS。完成 8259 初始化和首次亮灯后再执行 \texttt{STI}。
+
+\section*{2\quad 8259 初始化与响应}
+按第 14 章例 14-8 设置单片、电平触发、从片缓冲和普通 EOI，单片工作省略 ICW3。
+\begin{center}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+命令字 & 端口 & 数值 & 功能\\
+\midrule
+ICW1 & 60H & 1BH & 电平触发，单片，后续需要 ICW4\\
+ICW2 & 62H & 40H & IR0 至 IR7 对应 40H 至 47H\\
+ICW4 & 62H & 09H & 8086 模式，从片缓冲，软件发送 EOI\\
+OCW1 & 62H & FEH & 仅开放 IR0\\
+\bottomrule
+\end{tabular}
+\end{center}
+主循环按讲义图 6.4 的思路反复向空端口写入中断号 \texttt{40H}，供仿真模型读取。
+图中的 \texttt{60H} 已选通 8259 命令口，因此改用本电路未接设备的 $Y_0$ 地址 \texttt{40H}。
+
+\section*{3\quad 移位与验证}
+Q0 接最上方的灯，Q7 接最下方的灯。初始输出 \texttt{01H}，中断服务程序保存 AX，
+用 \texttt{ROR AL,1} 将灯光向上移动一格。位 0 移回位 7，正好完成从顶端到底端的回绕。
+
+向命令口写 \texttt{0AH} 选择读取 IRR，在 IR0 请求位清零后发送 \texttt{20H} 作为普通 EOI，
+再恢复 AX 并执行 \texttt{IRET}。这一处理用于避免请求保持时过早结束服务。
+
+用 JWasm 汇编，在 Unicorn 中模拟 10 次 IR0 请求，分别提供立即清零和持续若干次轮询的
+IRR 读值。初值及后续十次写入 \texttt{68H} 的灯码依次为
+\begin{center}
+\texttt{01 80 40 20 10 08 04 02 01 80 40}
+\end{center}
+每次中断只写一次灯码，均在请求位清零后发送 EOI，返回时 AX、栈指针和中断允许标志均恢复。
+\end{document}

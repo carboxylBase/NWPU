@@ -1,0 +1,45 @@
+% XeLaTeX
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,graphicx}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\ctexset{section={beforeskip=10pt,afterskip=5pt,format=\large\bfseries}}
+\pagestyle{empty}
+\begin{document}
+\begin{center}
+  {\Large\bfseries 大作业一\quad 用 XLAT 逆表解码}\par
+  汇编与接口技术\qquad 序号 7\quad 2023301053\quad 黄知远
+\end{center}
+
+\section*{1\quad 由编码表生成逆表}
+设编码表 $D$ 是 26 个小写字母的一个排列。若第 $i$ 个明文字母编码为 $D[i]$，
+就把它写入逆表 $R$ 中对应密文字母的位置。下标从 0 开始，构表规则为
+\[
+R[D[i]-\texttt{'a'}]=\texttt{'a'}+i,\qquad 0\le i<26.
+\]
+例如 $D[8]=\texttt{'o'}$，故 $R[14]=\texttt{'i'}$。各密文字母恰好出现一次，
+每个表项也就恰好写入一次。更换字典后，程序会重新生成逆表。
+
+\section*{2\quad 单次扫描密文}
+\texttt{BX} 指向逆表，\texttt{LODSB} 依次取出密文字节。遇到小写字母时，
+先减去 \texttt{'a'}，再用 \texttt{XLAT} 读取 \texttt{DS:[BX+AL]}。
+其余字符原样复制，每个结果都用 \texttt{STOSB} 写入。复制结束符 \texttt{\$} 后返回。
+
+字典长为 $\ell$，密文长为 $m$。原算法最坏需 $O(\ell m)$ 次比较。
+新算法构表耗时 $O(\ell)$，解码耗时 $O(m)$，总时间为 $O(\ell+m)$。
+除输出缓冲区外，本题只需 26 字节逆表。
+
+\section*{3\quad 运行结果}
+用 JWasm 按 8086 指令集汇编，在 DOSBox-X 中运行。题设样例的首字母
+\texttt{o} 还原为小写 \texttt{i}，因为编码程序先将大写字母转为小写，原始大小写信息已丢失。
+
+\begin{center}
+\includegraphics[width=0.89\linewidth]{run.png}
+\end{center}
+
+各组仅替换数据后重新汇编。图中依次为题设样例、全部 26 个字母、混合字符、反序字典和空串。
+另测 208 字节长串及 40 组随机字典和密文。共 46 组输出均与逐字符查找的结果一致。
+
+\textbf{汇编命令}\quad\texttt{jwasm -0 -mz -FoDECODE.EXE 03-Decoder-2023301053.asm}
+\end{document}

@@ -1,0 +1,51 @@
+% XeLaTeX
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,booktabs}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.20}
+\ctexset{section={beforeskip=13pt,afterskip=5pt,format=\large\bfseries}}
+\pagestyle{empty}
+\begin{document}
+\begin{center}
+  {\Large\bfseries E5\quad 程序控制流水灯}\par
+  汇编与接口技术\qquad 序号 7\quad 2023301053\quad 黄知远
+\end{center}
+\section*{1\quad 片选与端口}
+按实验讲义图 3.2、图 3.3，74LS138 的低有效输出 $Y_0$ 与地址线 $A_0$ 经或门接入
+8255 的片选端。两者同时为低电平时选中芯片。$A_1$、$A_2$ 分别接 8255 的
+$A_0$、$A_1$，因此端口地址相隔两个字节。
+
+向控制口 \texttt{46H} 写入 \texttt{80H}，设置方式 0、A 口输出。
+8 个 LED 的阴极接地，A 口 \texttt{40H} 输出的高电平点亮对应灯。
+
+\section*{2\quad 端点换向}
+图中从左到右为 D1、D2、D3、D5、D6、D7、D8、D9，分别接 PA0 至 PA7。
+因此从 D9 开始时应将模板里的初值 \texttt{01H} 改为 \texttt{80H}。
+
+每次先输出灯码并调用延时子程序。若亮灯位于任一端点，翻转方向标志
+\texttt{flag\_shift}，随后只移动一位。标志为 1 时右移，标志为 0 时左移。
+这样到达端点后下一步就会折返，灯码也不会被移成全零。
+
+\begin{center}
+\begin{tabular}{@{}rcccccccc@{}}
+\toprule
+端口位 & PA7 & PA6 & PA5 & PA4 & PA3 & PA2 & PA1 & PA0 \\
+灯号 & D9 & D8 & D7 & D6 & D5 & D3 & D2 & D1 \\
+\midrule
+灯码（十六进制） & 80 & 40 & 20 & 10 & 08 & 04 & 02 & 01 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{3\quad 端口验证}
+用 JWasm 汇编，在 Unicorn 的 16 位模式下执行 \texttt{Debug.exe}。
+记录前 15 次写入 A 口的数据，得到一次完整往返。
+\begin{center}
+\texttt{80 40 20 10 08 04 02 01 02 04 08 10 20 40 80}
+\end{center}
+从 D9 到 D1 移动 7 步，返回再移动 7 步，周期为 14 步。
+连续核对 10 个周期的 141 次输出，所有灯码均只有一位为 1，
+相邻两次输出的亮灯位置相差一位。实际移动速度由处理器时钟与软件延时共同决定。
+\end{document}

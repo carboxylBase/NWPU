@@ -1,2 +1,8 @@
 资料/** -text
 "资料/工具/Proteus 8.17.rar" filter=lfs diff=lfs merge=lfs -text
+作业/**/*.pdsprj binary
+作业/**/*.exe binary
+作业/**/*.docx binary
+作业/**/*.mp4 binary
+作业/**/*.zip binary
+作业/**/*.asm text eol=lf

@@ -1,0 +1,52 @@
+% XeLaTeX
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,booktabs}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.20}
+\ctexset{section={beforeskip=13pt,afterskip=5pt,format=\large\bfseries}}
+\pagestyle{empty}
+\begin{document}
+\begin{center}
+  {\Large\bfseries E6\quad 8255 输入与输出}\par
+  汇编与接口技术\qquad 序号 7\quad 2023301053\quad 黄知远
+\end{center}
+\section*{1\quad 开关电平与显示接口}
+按实验讲义图 4.1，PA0 至 PA3 各经 $10\,\mathrm{k}\Omega$ 电阻上拉。
+开关断开时读 1，闭合接地时读 0。读数直接表示十六进制数，
+PA0 为最低位。例如仅 PA0 为高电平时显示 1，与图 4.4 一致。
+
+将 PB0 至 PB6 依次接共阴数码管的 a 至 g 段，公共阴极接地，高电平点亮。
+向控制口 \texttt{46H} 写入 \texttt{90H}，使 8255 工作在方式 0，A 口输入、B 口输出。
+
+\section*{2\quad 七段译码}
+每轮从 \texttt{40H} 读入 A 口，用 \texttt{AND AL, 0FH} 屏蔽未使用的高四位。
+\texttt{BX} 指向段码表，\texttt{XLAT} 取出对应段码，随后将结果写到 B 口 \texttt{42H}。
+
+模板中的 6 和 8 共用 \texttt{FFH}，无法区分。按实际接线重算各段，
+其中 6 点亮 a、c、d、e、f、g，输出 \texttt{7DH}。8 点亮全部七段，输出 \texttt{7FH}。
+字母 B、D 分别显示为 b、d，以便与 8、0 区分。
+
+\begin{center}
+\begin{tabular}{@{}cccc@{\hspace{1.6cm}}cccc@{}}
+\toprule
+输入 & 字形 & 点亮段 & 段码 & 输入 & 字形 & 点亮段 & 段码 \\
+\midrule
+0 & 0 & abcdef & 3F & 8 & 8 & abcdefg & 7F \\
+1 & 1 & bc     & 06 & 9 & 9 & abcdfg  & 6F \\
+2 & 2 & abdeg  & 5B & A & A & abcefg  & 77 \\
+3 & 3 & abcdg  & 4F & B & b & cdefg   & 7C \\
+4 & 4 & bcfg   & 66 & C & C & adef    & 39 \\
+5 & 5 & acdfg  & 6D & D & d & bcdeg   & 5E \\
+6 & 6 & acdefg & 7D & E & E & adefg   & 79 \\
+7 & 7 & abc    & 07 & F & F & aefg    & 71 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{3\quad 端口验证}
+用 JWasm 汇编，在 Unicorn 的 16 位模式下执行 \texttt{Debug.exe}。
+让 A 口依次返回 \texttt{00H} 至 \texttt{FFH}，按上表点亮段独立计算期望码。
+全部 256 次 B 口输出均符合预期。高四位任意变化时，同一个低四位值始终得到相同字形。
+\end{document}

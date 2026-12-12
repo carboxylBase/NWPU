@@ -1,0 +1,60 @@
+% XeLaTeX
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[margin=23mm]{geometry}
+\usepackage{amsmath,booktabs}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.20}
+\ctexset{section={beforeskip=13pt,afterskip=5pt,format=\large\bfseries}}
+\pagestyle{empty}
+\begin{document}
+\begin{center}
+  {\Large\bfseries E9\quad 8253 定时流水灯}\par
+  汇编与接口技术\qquad 序号 7\quad 2023301053\quad 黄知远
+\end{center}
+\section*{1\quad 端口分配与电路连接}
+按讲义图 5.2，用 74LS138 译码，结合 $A_0=0$ 选通低字节设备。
+把 8253 的 OUT1 同时接到指示灯 D1 和 74LS245 的 B0。
+读取时，74LS245 将 B 侧电平送上数据总线，CPU 只检查最低位。
+
+\begin{center}
+\begin{tabular}{@{}lcll@{}}
+\toprule
+片选 & 端口 & 器件 & 操作\\
+\midrule
+CE0 & 40H & 74LS245 & 读 D0，取得 OUT1 电平\\
+CE1 & 4EH & 8253 控制口 & 写 56H，设置计数器 1\\
+CE1 & 4AH & 8253 计数器 1 & 写 64H，初值为十进制 100\\
+CE2 & 50H & 74LS373 & 锁存八位灯码，高电平点亮\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{2\quad 从方波到单步移位}
+GATE1 保持高电平，CLK1 的输入频率为 100\,Hz。控制字
+$\mathtt{56H}=01\,01\,011\,0_{\mathrm B}$ 选择计数器 1、只写低字节、方式 3 和二进制计数。
+初值为偶数，故高、低电平各持续 50 个输入周期。
+\[
+ f_{\mathrm{OUT1}}=\frac{100\,\mathrm{Hz}}{100}=1\,\mathrm{Hz},
+ \qquad t_{\mathrm H}=t_{\mathrm L}=0.5\,\mathrm{s}.
+\]
+初始化时先输出 \texttt{01H} 点亮最右侧的 D11。
+程序先等 OUT1 变低，再等它变高，随后执行一次 \texttt{ROL BL,1}，将新灯码写入 \texttt{50H}。
+即使一段高电平被读到多次，也只移动一步。第八步从左端 D4 回到 D11。
+
+\section*{3\quad 上升沿验证}
+用 JWasm 汇编，在 Unicorn 中执行 \texttt{Debug.exe}。由端口模型按每 10\,ms 一次的间隔
+提供 1\,Hz 方波，逐次核对 \texttt{50H} 的写入位置与数值。前八步记录如下。
+\begin{center}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+时间（s）&0&1&2&3&4&5&6&7&8\\
+\midrule
+灯码（十六进制）&01&02&04&08&10&20&40&80&01\\
+亮灯位置&D11&D10&D9&D8&D7&D6&D5&D4&D11\\
+\bottomrule
+\end{tabular}
+\end{center}
+共输入 1\,001 个电平样本，包含 10 次上升沿。
+输出包括 1 次初始化和 10 次移位，最后的灯码为 \texttt{04H}。
+\end{document}

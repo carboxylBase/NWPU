@@ -1,0 +1,73 @@
+% XeLaTeX
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[margin=22mm]{geometry}
+\usepackage{amsmath,booktabs,tabularx,tikz}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\ctexset{section={beforeskip=10pt,afterskip=5pt,format=\large\bfseries}}
+\pagestyle{empty}
+\begin{document}
+\begin{center}
+  {\Large\bfseries 大作业二\quad 十字路口交通灯控制}\par
+  汇编与接口技术\qquad 序号 7\quad 2023301053\quad 黄知远
+\end{center}
+\section*{1\quad 接口电路}
+8086 的低八位数据总线连接三片外设。译码器在 I/O 周期且
+$A_7 A_6=01$ 时有效，用 $A_5 A_4 A_3$ 选择输出，$A_0=0$ 选偶地址。
+$A_2 A_1$ 选 8253、8255 内部寄存器，8259 只用 $A_1$。
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}ll l X@{}}
+\toprule
+芯片 & 片选 & 端口（十六进制） & 连接和初始化 \\
+\midrule
+8253 & \texttt{CE1\_} & 48、4A、4C、4E & 计数器 0 方式 2，控制字 14H，初值 6。\\
+8259 & \texttt{CE2\_} & 50、52 & 单片，上升沿触发，正常 EOI。\\
+8255 & \texttt{CE4\_} & 60、62、64、66 & 写 80H 设方式 0，B 口输出灯码。\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\texttt{CLK0} 设为 6 Hz，计数器 0 六分频，\texttt{OUT0} 同时接 \texttt{IR0} 和 \texttt{CLK1}。
+由计数器 0 每秒触发一次中断。计数器 1 不参与计时。8259 依次写入 13H、40H、01H，
+再写屏蔽字 FEH，只开放 IR0。40H 号向量存于 \texttt{0000:0100H}。
+
+\section*{2\quad 灯态与时序}
+PB0 至 PB5 依次驱动南北红、黄、绿灯和东西红、黄、绿灯，高电平点亮。
+每次向 62H 写一个字节，同时切换两个方向。模板中反复向 60H 写 40H 的操作只影响 A 口。
+\begin{center}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}llllrr@{}}
+\toprule
+状态 & 南北方向 & 东西方向 & B 口 & 首次进入（s） & 持续（s）\\
+\midrule
+AllLight   & 三灯全亮 & 三灯全亮 & 3FH & 0 & 3 \\
+NSPass     & 绿灯 & 红灯 & 0CH & 3 & 12 \\
+NSYellow   & 黄灯 & 红灯 & 0AH & 15 & 5 \\
+EWPass     & 红灯 & 绿灯 & 21H & 20 & 10 \\
+EWYellow   & 红灯 & 黄灯 & 11H & 30 & 5 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+\begin{center}
+\begin{tikzpicture}[x=.365cm,y=.62cm,font=\small]
+\foreach \s/\e/\ns/\ew in {0/3/gray/gray,3/15/green/red,15/20/yellow/red,20/30/red/green,30/35/red/yellow,35/40/green/red}{
+\filldraw[fill=\ns!35,draw=black!55](\s,1) rectangle (\e,2);
+\filldraw[fill=\ew!35,draw=black!55](\s,0) rectangle (\e,1);
+}
+\node[left] at (0,1.5){南北};
+\node[left] at (0,.5){东西};
+\foreach \s in {0,3,15,20,30,35}{\node[below] at (\s,0){\s};}
+\node[below] at (40,0){$t$/s};
+\foreach \x/\a/\b in {1.5/全亮/全亮,9/绿/红,17.5/黄/红,25/红/绿,32.5/红/黄,37.5/绿/红}{
+  \node at (\x,1.5){\a}; \node at (\x,.5){\b};
+}
+\draw[<->] (3,2.35)--node[fill=white]{32 s}(35,2.35);
+\end{tikzpicture}
+\end{center}
+\section*{3\quad 中断处理和验证}
+每次中断把剩余秒数减一。减到零时查表装入新灯码和持续时间。第 35 秒由东西黄灯回到南北绿灯，此后每 32 秒重复一次。中断返回前向 50H 写 20H 结束本次服务。
+
+用 JWasm 汇编为 16 位程序，在 Unicorn 中加载并重定位。按分频比注入 3\,203 次中断，
+核对向量、栈、EOI 和每次 B 口写入，全亮仅出现一次，随后 100 个周期全部符合上表。
+此测试覆盖处理器与端口逻辑，Proteus 电路联调仍待验证。
+\end{document}

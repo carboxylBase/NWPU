@@ -1,0 +1,104 @@
+% 使用 XeLaTeX 在源码目录编译
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[margin=20mm,footskip=10mm]{geometry}
+\usepackage{booktabs,amsmath,listings,xcolor,fancyhdr}
+\definecolor{navy}{HTML}{173A56}
+\definecolor{accent}{HTML}{136D6E}
+\definecolor{dim}{HTML}{486071}
+\setlength{\parindent}{0pt}
+\linespread{1.12}\setlength{\parskip}{3pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{dim}汇编与接口技术\qquad 2026 秋}
+\fancyfoot[R]{\small\color{dim}\thepage\enspace / \enspace 3}
+\ctexset{section={format=\large\bfseries\color{navy},beforeskip=8pt,afterskip=4pt}}
+\lstset{basicstyle=\linespread{1.0}\ttfamily\fontsize{10}{11}\selectfont,columns=fullflexible,keepspaces=true,
+  morecomment=[l]{;},commentstyle=\color{dim},showstringspaces=false,
+  aboveskip=4pt,belowskip=3pt,breaklines=true}
+\newcommand{\task}[2]{%
+{\small\color{accent}\bfseries #1\hfill 序号 7\quad 2023301053\quad 黄知远}\par
+{\color{accent}\rule{\linewidth}{.8pt}}\par
+{\LARGE\bfseries\color{navy}#2}\par}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\src}[1]{\par{\small\bfseries\color{accent}\code{#1}}\par}
+\renewcommand{\arraystretch}{1.17}
+\begin{document}
+\task{E4\quad 第 4 章}{键盘输入与屏幕定位}
+\section*{9\quad 在指定位置显示姓名}
+先用 BIOS 中断 \code{INT 10H} 选择 80 列、25 行的 03H 显示方式并清屏。
+光标定位调用 02H 功能，BH 取第 0 页，DH 和 DL 分别保存从 0 开始的行号和列号。
+题目中的 15、17 和 20 均按十进制写入。
+
+\par\begin{minipage}[t]{.50\linewidth}
+\src{name.asm}
+\lstinputlisting{name.asm}
+\end{minipage}\hfill
+\begin{minipage}[t]{.45\linewidth}
+{\small\bfseries\color{accent}显示过程}\par
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+坐标（行，列） & 显示内容\\
+\midrule
+$(15,20)$ & \code{What is your name?}\\
+$(15,39)$ & 键盘输入回显\\
+$(17,20)$ & 重新输出姓名\\
+\bottomrule
+\end{tabular*}
+
+\section*{输入缓冲区}
+DOS 的 \code{INT 21H / AH=0AH} 将字符数放在 \code{buf[1]} 中，实际字符从 \code{buf[2]} 开始。
+首字节给出容量 41，其中一个字节留给回车，因此最多读入 40 个字符。
+
+\section*{为什么按长度输出}
+提示语是以 \code{\$} 结束的固定字符串，适合用 09H 功能。姓名则用 40H 功能写到标准输出，令 BX 为 1，CX 为实际字符数。这样姓名中的 \code{\$} 仍能正常显示。
+
+\section*{测试}
+在 Unicorn 中执行汇编程序，记录 BIOS 调用并模拟 DOS 输入输出。空串、\code{Huang Zhiyuan}、\code{A\$B} 和 40 字符输入均按原文输出，光标依次定位到 $(15,20)$ 和 $(17,20)$。
+\end{minipage}
+
+\newpage
+\task{E4\quad 第 12 题}{两个七位十进制数相加}
+输入必须为 7 个数字。逐位减去字符 \code{'0'} 后，从个位起做 \code{ADC}，紧接着用 \code{AAA} 调整。
+AL 保存本位十进制结果，CF 向高位传递进位。最高进位另存一位，输出时跳过前导零，至少保留一位。
+中文提示采用 GBK 字节，需用支持中文的 DOS 环境显示。\par
+\lstset{basicstyle=\linespread{1}\ttfamily\fontsize{9.2}{10.6}\selectfont}
+\begin{minipage}[t]{.49\linewidth}
+\src{add7.asm}
+\lstinputlisting[firstline=1,lastline=46]{add7.asm}
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\linewidth}
+\src{add7.asm (cont.)}
+\lstinputlisting[firstline=47]{add7.asm}
+\end{minipage}\par
+\textbf{实测}\quad DOSBox-X 输出如下。$1234567+7654321=8888888$，
+\mbox{$9999999+9999999=19999998$}，两次输入 \code{0000000} 时输出 0。
+在 Unicorn 中又核对了 105 组加法，并验证长度错误及非数字输入都会重新提示。
+
+\newpage
+\task{E4\quad 第 20、21 题}{用宏求字节数组之和}
+\section*{20\quad 补全 SUMMING 宏}
+三处依次填入 \code{AGAIN}、\code{COUNT} 和 \code{VALUES}。其中 \code{LOCAL AGAIN} 让每次宏展开产生独立的循环标号。
+\code{ADD} 把当前字节加到 AL，紧随的 \code{ADC AH,0} 将进位计入高字节。题中三组数组均非空，和均能存入 AX。
+\par\begin{minipage}[t]{.49\linewidth}
+\src{sums.asm}
+\lstinputlisting[firstline=1,lastline=36]{sums.asm}
+\end{minipage}\hfill
+\begin{minipage}[t]{.47\linewidth}
+\src{sums.asm (cont.)}
+\lstinputlisting[firstline=37]{sums.asm}
+\section*{21\quad 调用与运行结果}
+三次调用后先保存 AX，再以十进制打印。打印子程序反复除以 10，将余数入栈后逆序输出。
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+变量 & 项数 & 十进制 & 十六进制\\
+\midrule
+\code{SUM1}&5 &418 &01A2H\\
+\code{SUM2}&8 &553 &0229H\\
+\code{SUM3}&10&990 &03DEH\\
+\bottomrule
+\end{tabular*}
+\end{minipage}\par
+\section*{核对}
+用 JWasm 按 8086 指令集汇编，在 DOSBox-X 中运行，标准输出依次为 418、553、990。
+再用 Unicorn 读取三个字变量，均与打印值相符。
+\end{document}
