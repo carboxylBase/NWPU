@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-13",
   "class_id": "U10M21016.03",
   "files": [
     {
@@ -81,6 +81,21 @@
       "path": "资料/通用/预习任务自查流程.docx",
       "bytes": 2448531,
       "sha256": "fff956c8e2b6968d028ed6d700d99fb4d5a1766f7e50e4d2a4f4be502077ed9f"
+    },
+    {
+      "path": "资料/Lab4/ELF-Format.pdf",
+      "bytes": 152347,
+      "sha256": "482944f7e6ca9fb6eb4d75f77ead00beda59cf915080d443adb3736f423383f2"
+    },
+    {
+      "path": "资料/Lab4/ELF文件格式2026.pptx",
+      "bytes": 3401551,
+      "sha256": "e370f9a8c03d1e99d1870767aec1b2f5b675d5e20de8b4f537c425aae9d7b0a4"
+    },
+    {
+      "path": "资料/Lab4/计算机系统基础实验(lab4)  2026-1.pptx",
+      "bytes": 6419927,
+      "sha256": "6be53bc35c33ab1d0a4ffb01cad8239b3e0984f6fc12885333cc715a80ba98c0"
     }
   ],
   "lab3_package": {
