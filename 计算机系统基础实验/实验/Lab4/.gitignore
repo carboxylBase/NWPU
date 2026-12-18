@@ -1,0 +1,5 @@
+# 本次只在本地保留个人题包、二进制和验证记录。
+/linklab-*.tar
+/original/
+/solved/
+/*.log
